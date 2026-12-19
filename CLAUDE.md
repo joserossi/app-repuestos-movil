@@ -4,11 +4,12 @@ Guía para Claude Code al trabajar en este repositorio.
 
 ## Qué es
 
-PWA de **consulta** de repuestos y casilleros para iPhone 13. Deriva de `app-agricola`
+PWA de consulta de repuestos y casilleros para iPhone 13, con ajuste de stock offline. Deriva de `app-agricola`
 (carpeta hermana: `C:\Users\joser\Desktop\app-agricola`), pero es un proyecto independiente:
 no importa nada de ella y tendrá su propio repo de git.
 
-- **Solo lectura.** No edita stock ni sincroniza hacia atrás.
+- **Ajustes de stock, sin sincronización en vivo.** El celular guarda los cambios de stock
+  localmente y los exporta en un archivo que se aplica en la PC con un script (ver abajo).
 - **Datos locales.** Viven en IndexedDB del celular. El hosting (GitHub Pages, pendiente)
   sirve únicamente el código; **nunca** se publican datos de repuestos.
 - **Sin App Store.** Se instala desde Safari con "Agregar a pantalla de inicio".
@@ -38,6 +39,31 @@ Iconos (stdlib pura, sin PIL):
    **Importar / Actualizar** (selector de archivos de iOS).
 3. La app valida que exista `items` (array) y guarda todo el JSON en IndexedDB.
 
+### Ajustes de stock (celular → PC)
+
+1. Tocar un repuesto abre una hoja: se escribe el stock contado y se ajusta con − / +.
+   Se guarda en IndexedDB bajo la clave `ajustes`: `{ codigo: { b, n, t, e } }`
+   (b = stock de la PC al ajustar, n = nuevo, t = fecha, e = ya exportado).
+   Si n vuelve a ser igual a b, el ajuste se borra.
+2. La barra "N ajustes sin exportar" abre el panel → **Exportar** genera
+   `ajustes-AAAAMMDD-HHMM.json` y abre el menú Compartir de iOS (o lo descarga si no
+   hay Web Share). Solo si se compartió se marcan `e: true`.
+3. En la PC: `backend\.venv\Scripts\python.exe backend\scripts\aplicar_ajustes.py <archivo>`
+   (en `app-agricola`). Muestra una vista previa y pide confirmar, hace un backup con
+   `sqlite3.backup` a `data/repuestos_backup_AAAAMMDD_HHMMSS.db` y recién ahí escribe. Si la PC
+   ya tiene n, saltea. Si la PC no tiene b (hubo movimientos en el medio), pregunta uno por
+   uno: dejar n, sumar la diferencia n − b o saltear.
+4. Al reimportar `repuestos.json` se borran los ajustes exportados y los que la PC ya
+   refleja; los no exportados se conservan.
+
+5. **Respaldo** (en el panel de ajustes): exporta `repuestos-respaldo-AAAAMMDD-HHMM.json` =
+   `{ "tipo": "respaldo", "respaldo", "generado", "items", "ajustes" }` (ajustes tal cual, con `e`).
+   Elegido con **Actualizar**, restaura inventario y ajustes sin filtrar. La fecha del último
+   respaldo queda en la clave `respaldo` de IndexedDB; el panel avisa si hay ajustes posteriores.
+
+Formato: `{ "tipo": "ajustes-stock", "generado", "datos_del", "ajustes": [{ "c", "b", "n", "t" }] }`.
+Si cambia, actualizar a la vez `src/App.jsx` y `aplicar_ajustes.py`.
+
 ### Formato de `repuestos.json`
 
 ```json
@@ -55,8 +81,9 @@ explícitamente: el JSON viaja por Drive/mail. Si cambia el formato, actualizar 
 index.html              → meta tags iOS (standalone, safe-area, apple-touch-icon)
 public/manifest.webmanifest, sw.js, icon-*.png, apple-touch-icon.png
 src/main.jsx            → fuentes (@fontsource/figtree), registra sw.js solo en PROD
-src/db.js               → IndexedDB: una clave 'inventario' con el JSON completo
-src/App.jsx             → única pantalla: importar, buscador, filtros, lista
+src/db.js               → IndexedDB clave-valor: 'inventario', 'ajustes' y 'respaldo'
+src/App.jsx             → única pantalla: importar, buscador, filtros, lista, hoja de
+                          ajuste de stock (Editor) y panel de ajustes/exportar
 src/index.css           → estilos (paleta y tipografía copiadas de app-agricola)
 ```
 
@@ -109,7 +136,7 @@ sincronizarlo a mano acá.
 ```
 Después de cambiar código: commitear/pushear `main` y correr `deploy.ps1`. Si cambia la
 estrategia del service worker, subir `CACHE` en `public/sw.js` para forzar actualización
-(hoy `repuestos-shell-v4`).
+(hoy `repuestos-shell-v5`).
 
 Particularidades de esta PC (por eso `deploy.ps1` y los push usan opciones especiales):
 - HTTPS interceptado: git con OpenSSL falla con "unable to get local issuer certificate".
@@ -123,4 +150,4 @@ Particularidades de esta PC (por eso `deploy.ps1` y los push usan opciones espec
 - En PowerShell 5.1 git escribe avisos por stderr que parecen errores: mirar `$LASTEXITCODE`.
   Push de `main`:
   `git -c http.sslBackend=schannel -c credential.helper= -c "credential.helper=!'C:/Program Files/GitHub CLI/gh.exe' auth git-credential" push`
-- Fuera de alcance por ahora: edición de stock, precios, otras secciones de la app general.
+- Fuera de alcance por ahora: sincronización en vivo, precios, otras secciones de la app general.

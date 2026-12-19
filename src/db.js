@@ -1,7 +1,10 @@
-// Persistencia local en IndexedDB: guardamos el JSON completo bajo una sola clave.
+// Persistencia local en IndexedDB, store clave-valor:
+//   'inventario' → JSON completo importado de la PC ({ generado, items })
+//   'ajustes'    → { [codigo]: { b, n, t, e } } cambios de stock hechos en el celular
+//                  b = stock de la PC al ajustar, n = stock nuevo, t = fecha, e = ya exportado
+//   'respaldo'   → fecha del último respaldo completo exportado
 const DB_NAME = 'repuestos'
 const STORE = 'kv'
-const KEY = 'inventario'
 
 function open() {
   return new Promise((resolve, reject) => {
@@ -24,8 +27,12 @@ function tx(mode, fn) {
   )
 }
 
-export const loadInventario = () => tx('readonly', (s) => s.get(KEY))
-export const saveInventario = (data) => tx('readwrite', (s) => s.put(data, KEY))
+export const loadInventario = () => tx('readonly', (s) => s.get('inventario'))
+export const saveInventario = (data) => tx('readwrite', (s) => s.put(data, 'inventario'))
+export const loadAjustes = () => tx('readonly', (s) => s.get('ajustes')).then((a) => a ?? {})
+export const saveAjustes = (a) => tx('readwrite', (s) => s.put(a, 'ajustes'))
+export const loadRespaldo = () => tx('readonly', (s) => s.get('respaldo'))
+export const saveRespaldo = (f) => tx('readwrite', (s) => s.put(f, 'respaldo'))
 
 // Pide a iOS que no borre los datos (solo es efectivo con la app instalada).
 export function pedirPersistencia() {

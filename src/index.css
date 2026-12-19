@@ -153,3 +153,87 @@ main { padding: 12px 12px 40px; max-width: 720px; margin: 0 auto; }
 .vacio h1 { font-size: 24px; margin: 0 0 10px; }
 .vacio p { color: var(--muted); line-height: 1.5; margin: 0 0 22px; }
 .error { color: var(--danger); font-size: 13px; margin: 10px 2px; }
+.aviso { color: var(--primary-dark); font-size: 13px; margin: 6px 2px; }
+
+/* ── Ajustes de stock ── */
+.card { cursor: pointer; }
+.card:active { background: #F6F4EE; }
+.stock.ajustado { color: #B45309; }
+.stock .era { font-weight: 500; color: var(--muted); }
+
+.pendientes {
+  width: 100%; display: flex; justify-content: space-between; align-items: center;
+  margin: 4px 0 8px; padding: 10px 12px;
+  border: 1px solid #F0C36D; background: #FFF6DB; color: #7C4A03;
+  border-radius: 10px; font: 600 13px inherit; font-family: inherit; cursor: pointer;
+}
+.pendientes.listos { border-color: var(--border); background: var(--surface); color: var(--muted); }
+.pendientes-ver { font-weight: 700; }
+
+.overlay {
+  position: fixed; inset: 0; z-index: 200;
+  background: rgba(28,26,20,0.45);
+  display: flex; align-items: flex-end; justify-content: center;
+}
+.hoja {
+  width: 100%; max-width: 720px; max-height: 88dvh; overflow-y: auto;
+  background: var(--bg); border-radius: 16px 16px 0 0;
+  padding: 16px 14px calc(16px + env(safe-area-inset-bottom, 0px));
+  animation: subir 0.18s ease-out;
+}
+@keyframes subir { from { transform: translateY(30px); opacity: 0.6; } to { transform: none; opacity: 1; } }
+
+.hoja-head {
+  display: flex; gap: 12px; padding: 10px 12px; margin-bottom: 16px;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+}
+.hoja-label {
+  font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--muted); margin: 0 2px 6px;
+}
+.stepper { display: flex; gap: 10px; }
+.step {
+  flex: 0 0 64px; height: 60px; border-radius: 10px;
+  border: 1px solid var(--border); background: var(--surface); color: var(--primary);
+  font: 700 30px inherit; font-family: inherit; line-height: 1; cursor: pointer;
+}
+.step:active { background: var(--primary); color: #fff; }
+.stock-input {
+  flex: 1; min-width: 0; height: 60px; text-align: center;
+  border: 1px solid var(--border); border-radius: 10px; background: var(--surface);
+  font: 800 28px inherit; font-family: inherit; color: var(--text);
+  outline: none; -webkit-appearance: none; appearance: none;
+}
+.stock-input:focus { border-color: var(--primary); }
+.hoja-nota { font-size: 13px; color: var(--muted); margin: 8px 2px 0; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.dif { font-weight: 700; font-size: 12px; padding: 1px 7px; border-radius: 999px; }
+.dif.neg { color: var(--danger); background: #FDECEC; }
+.dif.pos { color: var(--primary-dark); background: #E6F1E3; }
+
+.hoja-acciones { display: flex; gap: 8px; justify-content: flex-end; align-items: center; margin-top: 20px; }
+.btn:disabled { opacity: 0.45; }
+.btn-link { background: none; color: var(--danger); padding-left: 4px; padding-right: 4px; margin-right: auto; font-size: 14px; }
+.btn-block { display: block; width: 100%; margin-top: 12px; }
+
+.panel-head { display: flex; align-items: center; justify-content: space-between; }
+.panel-head h2 { font-size: 18px; margin: 0; }
+.panel-close { position: static; transform: none; }
+.panel-ayuda { display: block; margin: 4px 2px 12px; line-height: 1.4; }
+.panel-lista .card { content-visibility: visible; }
+.card.exportado { opacity: 0.6; }
+.tag {
+  font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em;
+  color: var(--muted); border: 1px solid var(--border); border-radius: 4px; padding: 0 4px; margin-left: 4px;
+}
+.quitar {
+  flex: 0 0 auto; background: none; border: none; color: var(--muted);
+  font-size: 16px; padding: 10px; cursor: pointer;
+}
+
+.respaldo {
+  display: flex; gap: 12px; align-items: center; margin-top: 16px; padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+.respaldo-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; font-size: 12px; color: var(--muted); }
+.respaldo-txt b { font-size: 14px; color: var(--text); }
+.respaldo-viejo { color: #B45309; font-weight: 600; }
